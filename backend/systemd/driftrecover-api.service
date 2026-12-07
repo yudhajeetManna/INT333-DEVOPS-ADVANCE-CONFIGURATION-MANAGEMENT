@@ -1,0 +1,17 @@
+[Unit]
+Description=DRIFTRECOVER Flask REST API Daemon
+After=network.target nginx.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/driftrecover/backend
+EnvironmentFile=/opt/driftrecover/backend/.env
+ExecStart=/usr/bin/python3 /opt/driftrecover/backend/app.py
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/driftrecover/backend.log
+StandardError=append:/var/log/driftrecover/backend_error.log
+
+[Install]
+WantedBy=multi-user.target

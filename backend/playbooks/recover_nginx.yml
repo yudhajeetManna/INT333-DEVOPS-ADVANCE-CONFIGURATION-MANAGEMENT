@@ -1,0 +1,46 @@
+
+---
+# DRIFTRECOVER - Approved Automated Remediation Playbook
+# Target: Nginx Web Server Recovery
+
+- name: Automated Remediation for Nginx Web Server
+  hosts: localhost
+  connection: local
+  become: yes
+  gather_facts: no
+
+  vars:
+    monitored_port: 8080
+    monitored_url: "http://127.0.0.1:8080/"
+
+  tasks:
+    - name: 1. Validate Nginx configuration syntax before restart
+      command: /usr/sbin/nginx -t
+      register: nginx_syntax_check
+      failed_when: nginx_syntax_check.rc != 0
+      changed_when: false
+
+    - name: 2. Restart Nginx service via systemd
+      systemd:
+        name: nginx
+        state: restarted
+        enabled: yes
+
+    - name: 3. Wait for TCP port to become available
+      wait_for:
+        host: 127.0.0.1
+        port: "{{ monitored_port }}"
+        state: started
+        timeout: 10
+
+    - name: 4. Verify HTTP 200 health response
+      uri:
+        url: "{{ monitored_url }}"
+        method: GET
+        status_code: 200
+        timeout: 5
+      register: http_health_check
+
+    - name: 5. Output remediation summary
+      debug:
+        msg: "Nginx recovery completed successfully. HTTP response code: {{ http_health_check.status }}"
