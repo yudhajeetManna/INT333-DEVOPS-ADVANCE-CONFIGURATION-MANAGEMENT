@@ -162,10 +162,3 @@ python3 app.py
 
 ---
 
-## 🎓 College DevOps Project Defense Tips
-
-When presenting this project for your final-year viva / evaluation:
-1. **Show the Problem:** Explain that traditional monitoring only alerts admins, leading to prolonged Mean Time to Recovery (MTTR).
-2. **Demonstrate Configuration Awareness:** Explain how Puppet enforces the baseline and detects unauthorized port or permission changes.
-3. **Trigger Live Remediation:** Stop Nginx (`systemctl stop nginx` inside Ubuntu) and watch Nagios detect the failure, trigger the event handler, execute the Ansible playbook, verify the HTTP endpoint, and log the audit record.
-4. **Show Audit Logs:** Demonstrate the SQLite audit records with duration and verification status.
